@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>👾ARISE👾</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    color: #00ffff;
+    text-align: center;
+
+    background: url("{{ url_for('static', filename='bg.jpg') }}") no-repeat center center fixed;
+    background-size: cover;
+}
+
+
+        .overlay {
+    min-height: 100vh;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.45);
+}
+
+        h1 {
+            text-shadow: 0 0 15px #00ffff, 0 0 25px #6600ff;
+        }
+
+        table {
+            margin: auto;
+            border-collapse: collapse;
+            background: rgba(0,0,0,0.7);
+            box-shadow: 0 0 20px #6600ff;
+        }
+
+        th, td {
+            border: 1px solid #00ffff;
+            padding: 6px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: linear-gradient(45deg, #6600ff, #0000ff);
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin: 10px;
+            box-shadow: 0 0 15px #6600ff;
+        }
+
+        button:hover {
+            box-shadow: 0 0 25px #00ffff;
+        }
+
+        .charts {
+            width: 60%;
+            margin: auto;
+        }
+
+        canvas {
+            background: rgba(0,0,0,0.6);
+            margin-top: 20px;
+        }
+table, form, canvas {
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(6px);
+    border-radius: 15px;
+    padding: 15px;
+    margin: 20px auto;
+}
+
+    </style>
+</head>
+
+<body>
+
+<div class="overlay">
+
+<h1>👾ARISE👾</h1>
+
+<form method="POST">
+<table>
+<tr>
+{% for col in columns %}
+<th>{{ col }}</th>
+{% endfor %}
+</tr>
+
+{% for row in tables %}
+<tr>
+<td>{{ row[0] }}</td>
+{% for col in columns[1:] %}
+<td>
+<input type="checkbox"
+name="{{ col }}_{{ loop.index0 }}"
+{% if row[loop.index] == 1 %} checked {% endif %}>
+</td>
+{% endfor %}
+</tr>
+{% endfor %}
+</table>
+
+<br>
+<button type="submit">⚡ SAVE PROGRESS ⚡</button>
+</form>
+
+<div class="charts">
+<h2>Overall Completion</h2>
+<canvas id="pieChart"></canvas>
+
+<h2>Overall Daily Progress</h2>
+<canvas id="lineChart"></canvas>
+</div>
+
+</div>
+
+<!-- MUSIC -->
+<!-- Background Music -->
+<audio id="bgMusic" loop>
+    <source src="{{ url_for('static', filename='music.mp3') }}" type="audio/mpeg">
+</audio>
+
+<script>
+// Start music on first click anywhere
+document.addEventListener("click", function () {
+    var music = document.getElementById("bgMusic");
+    if (music.paused) {
+        music.volume = 0.4;
+        music.play().catch(function(error){
+            console.log("Autoplay blocked:", error);
+        });
+    }
+}, { once: true });
+
+// PIE CHART
+new Chart(document.getElementById("pieChart"), {
+    type: 'pie',
+    data: {
+        labels: ['Completed', 'Remaining'],
+        datasets: [{
+            data: [{{ completed }}, {{ remaining }}]
+        }]
+    }
+});
+
+// LINE CHART
+new Chart(document.getElementById("lineChart"), {
+    type: 'line',
+    data: {
+        labels: {{ days | tojson }},
+        datasets: [{
+            label: "Habits Completed Per Day",
+            data: {{ daily_totals | tojson }},
+            borderColor: '#00ffff',
+            fill: false
+        }]
+    }
+});
+</script>
+
+</body>
+</html>
